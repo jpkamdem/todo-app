@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.jpkamdem.todoapp.dto.LoginRequest;
 import com.jpkamdem.todoapp.dto.RegisterRequest;
 import com.jpkamdem.todoapp.dto.TokenResponse;
+import com.jpkamdem.todoapp.dto.UpdateProfileRequest;
 import com.jpkamdem.todoapp.dto.UserResponse;
 import com.jpkamdem.todoapp.exception.ApiException;
 import com.jpkamdem.todoapp.model.AppUser;
@@ -35,9 +36,14 @@ public class AuthService {
 
   @Transactional
   public UserResponse register(RegisterRequest request) {
-    validate(request);
-    String email = normalizeEmail(request.email());
+    if (request == null) {
+      throw ApiException.badRequest("Request body is required");
+    }
+    validateName(request.name());
+    validateEmail(request.email());
+    validatePassword(request.password());
 
+    String email = normalizeEmail(request.email());
     if (appUserRepository.existsByEmail(email)) {
       throw emailAlreadyUsed();
     }
@@ -47,11 +53,7 @@ public class AuthService {
         .email(email)
         .passwordHash(passwordEncoder.encode(request.password()))
         .build();
-    try {
-      return UserResponse.from(appUserRepository.saveAndFlush(user));
-    } catch (DataIntegrityViolationException exception) {
-      throw emailAlreadyUsed(); // concurrent registration with the same email
-    }
+    return saveOrThrowConflict(user);
   }
 
   @Transactional(readOnly = true)
@@ -69,9 +71,48 @@ public class AuthService {
 
   @Transactional(readOnly = true)
   public UserResponse getProfile(UUID userId) {
+    return UserResponse.from(getUserOrThrow(userId));
+  }
+
+  @Transactional
+  public UserResponse updateProfile(UUID userId, UpdateProfileRequest request) {
+    if (request == null) {
+      throw ApiException.badRequest("Request body is required");
+    }
+    validateName(request.name());
+    validateEmail(request.email());
+
+    AppUser user = getUserOrThrow(userId);
+    String email = normalizeEmail(request.email());
+    if (!email.equals(user.getEmail()) && appUserRepository.existsByEmail(email)) {
+      throw emailAlreadyUsed();
+    }
+
+    user.setName(request.name().trim());
+    user.setEmail(email);
+    return saveOrThrowConflict(user);
+  }
+
+  /**
+   * Deletes the account; its tasks are removed by the database (on delete
+   * cascade).
+   */
+  @Transactional
+  public void deleteAccount(UUID userId) {
+    appUserRepository.delete(getUserOrThrow(userId));
+  }
+
+  private AppUser getUserOrThrow(UUID userId) {
     return appUserRepository.findById(userId)
-        .map(UserResponse::from)
         .orElseThrow(() -> ApiException.unauthorized("User no longer exists"));
+  }
+
+  private UserResponse saveOrThrowConflict(AppUser user) {
+    try {
+      return UserResponse.from(appUserRepository.saveAndFlush(user));
+    } catch (DataIntegrityViolationException exception) {
+      throw emailAlreadyUsed(); // concurrent request using the same email
+    }
   }
 
   private static ApiException emailAlreadyUsed() {
@@ -82,21 +123,27 @@ public class AuthService {
     return email.trim().toLowerCase(Locale.ROOT);
   }
 
-  private static void validate(RegisterRequest request) {
-    if (request == null || request.name() == null || request.name().isBlank()) {
+  private static void validateName(String name) {
+    if (name == null || name.isBlank()) {
       throw ApiException.badRequest("Name must not be blank");
     }
-    if (request.name().trim().length() > MAX_NAME_LENGTH) {
+    if (name.trim().length() > MAX_NAME_LENGTH) {
       throw ApiException.badRequest("Name must be at most " + MAX_NAME_LENGTH + " characters");
     }
-    if (request.email() == null || request.email().trim().length() > MAX_EMAIL_LENGTH
-        || !EMAIL_PATTERN.matcher(request.email().trim()).matches()) {
+  }
+
+  private static void validateEmail(String email) {
+    if (email == null || email.trim().length() > MAX_EMAIL_LENGTH
+        || !EMAIL_PATTERN.matcher(email.trim()).matches()) {
       throw ApiException.badRequest("Email is invalid");
     }
-    if (request.password() == null || request.password().length() < MIN_PASSWORD_LENGTH) {
+  }
+
+  private static void validatePassword(String password) {
+    if (password == null || password.length() < MIN_PASSWORD_LENGTH) {
       throw ApiException.badRequest("Password must be at least " + MIN_PASSWORD_LENGTH + " characters");
     }
-    if (request.password().getBytes(StandardCharsets.UTF_8).length > MAX_PASSWORD_BYTES) {
+    if (password.getBytes(StandardCharsets.UTF_8).length > MAX_PASSWORD_BYTES) {
       throw ApiException.badRequest("Password is too long");
     }
   }
