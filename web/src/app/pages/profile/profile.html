@@ -1,0 +1,66 @@
+<section class="card">
+  <h1>Mon profil</h1>
+
+  @if (errorMessage()) {
+  <p class="error" role="alert">{{ errorMessage() }}</p>
+  }
+
+  @if (loading()) {
+  <p class="muted">Chargement…</p>
+  } @else if (user(); as currentUser) {
+  <div class="stats">
+    <app-stat-card label="Tâches complétées" [value]="completedTasks()" />
+    <app-stat-card label="Tâches au total" [value]="totalTasks()" />
+  </div>
+
+  @if (isEditing()) {
+  <form [formGroup]="form" (ngSubmit)="saveProfile()" novalidate>
+    <label class="field">
+      Nom
+      <input type="text" formControlName="name" autocomplete="name" />
+    </label>
+    <label class="field">
+      Email
+      <input type="email" formControlName="email" autocomplete="email" />
+    </label>
+    <div class="actions">
+      <button type="submit" class="btn btn-primary" [disabled]="form.invalid || saving()">
+        Enregistrer
+      </button>
+      <button type="button" class="btn btn-secondary" (click)="cancelEditing()">
+        Annuler
+      </button>
+    </div>
+  </form>
+  } @else {
+  <dl class="profile-info">
+    <dt>Nom</dt>
+    <dd>{{ currentUser.name }}</dd>
+    <dt>Email</dt>
+    <dd>{{ currentUser.email }}</dd>
+  </dl>
+  <button type="button" class="btn btn-secondary" (click)="startEditing(currentUser)">
+    Modifier mes informations
+  </button>
+  }
+
+  <hr class="separator" />
+
+  <h2>Zone dangereuse</h2>
+  @if (isConfirmingDeletion()) {
+  <p>Ton compte et toutes tes tâches seront supprimés définitivement.</p>
+  <div class="actions">
+    <button type="button" class="btn btn-danger" [disabled]="saving()" (click)="deleteAccount()">
+      Oui, supprimer mon compte
+    </button>
+    <button type="button" class="btn btn-secondary" (click)="isConfirmingDeletion.set(false)">
+      Annuler
+    </button>
+  </div>
+  } @else {
+  <button type="button" class="btn btn-danger" (click)="isConfirmingDeletion.set(true)">
+    Supprimer mon compte
+  </button>
+  }
+  }
+</section>

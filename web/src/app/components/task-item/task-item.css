@@ -1,0 +1,70 @@
+    :host {
+      display: flex;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+    }
+
+    .task-label {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.75rem 1rem;
+      background: none;
+      border: 0;
+      font: inherit;
+      color: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .task-label:disabled {
+      color: inherit;
+      cursor: default;
+    }
+
+    .checkbox {
+      flex-shrink: 0;
+      width: 1.25rem;
+      height: 1.25rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--primary);
+      border-radius: 50%;
+      font-size: 0.75rem;
+      color: #fff;
+    }
+
+    .title {
+      overflow-wrap: anywhere;
+    }
+
+    :host(.completed) {
+      background: #f9fafb;
+    }
+
+    :host(.completed) .title {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    :host(.completed) .checkbox {
+      background: var(--muted);
+      border-color: var(--muted);
+    }
+
+    .icon-btn {
+      padding: 0.75rem 1rem;
+      background: none;
+      border: 0;
+      font-size: 1rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .icon-btn:hover {
+      color: var(--danger);
+    }

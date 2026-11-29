@@ -1,0 +1,27 @@
+<section class="card">
+  <h1>Mes tâches</h1>
+
+  <form class="add-task" [formGroup]="form" (ngSubmit)="addTask()">
+    <input type="text" formControlName="title" placeholder="Nouvelle tâche…" aria-label="Nouvelle tâche"
+      maxlength="255" />
+    <button type="submit" class="btn btn-primary" [disabled]="form.invalid || saving()">
+      Valider
+    </button>
+  </form>
+
+  @if (errorMessage()) {
+  <p class="error" role="alert">{{ errorMessage() }}</p>
+  }
+
+  @if (loading()) {
+  <p class="muted">Chargement…</p>
+  } @else if (tasks().length === 0) {
+  <p class="muted">Aucune tâche pour le moment.</p>
+  } @else {
+  <ul class="task-list">
+    @for (task of tasks(); track task.id) {
+    <app-task-item [task]="task" (completeRequested)="completeTask($event)" (deleteRequested)="deleteTask($event)" />
+    }
+  </ul>
+  }
+</section>

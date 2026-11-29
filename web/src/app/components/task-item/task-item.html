@@ -1,0 +1,7 @@
+<button type="button" class="task-label" [disabled]="isCompleted()" (click)="completeRequested.emit(task())">
+  <span class="checkbox" aria-hidden="true">{{ isCompleted() ? '✓' : '' }}</span>
+  <span class="title">{{ task().title }}</span>
+</button>
+<button type="button" class="icon-btn" aria-label="Supprimer la tâche" (click)="deleteRequested.emit(task())">
+  ✕
+</button>
