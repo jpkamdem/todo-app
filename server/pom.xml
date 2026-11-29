@@ -43,7 +43,7 @@
 		<!-- Source: https://mvnrepository.com/artifact/org.springframework.boot/spring-boot-starter-oauth2-resource-server -->
 		<dependency>
 		  <groupId>org.springframework.boot</groupId>
-		  <artifactId>spring-boot-starter-oauth2-resource-server</artifactId>
+			<artifactId>spring-boot-starter-security-oauth2-resource-server</artifactId>
 		  <version>4.2.0</version>
 		</dependency>
 		<dependency>
